@@ -1,0 +1,12 @@
+[submodule "third_party/nvidia-deeplearningexamples"]
+	path = third_party/nvidia-deeplearningexamples
+	url = https://github.com/NVIDIA/DeepLearningExamples.git
+[submodule "third_party/dllogger"]
+	path = third_party/dllogger
+	url = https://github.com/NVIDIA/dllogger.git
+[submodule "third_party/dgl"]
+	path = third_party/dgl
+	url = https://github.com/dmlc/dgl.git
+[submodule "third_party/e3nn"]
+	path = third_party/e3nn
+	url = https://github.com/e3nn/e3nn.git
