@@ -24,7 +24,9 @@ For Blackwell, the important issue is that the original environment targets CUDA
 
 These are tracked as submodules so we can rebuild or patch dependencies without relying only on package indexes:
 
-- `third_party/nvidia-deeplearningexamples`: official NVIDIA DeepLearningExamples repo. Relevant SE3Transformer path: `DGLPyTorch/DrugDiscovery/SE3Transformer`.
+- `third_party/nvidia-deeplearningexamples`: official NVIDIA DeepLearningExamples repo. Use this as the canonical SE3Transformer source:
+  `https://github.com/NVIDIA/DeepLearningExamples/tree/master/DGLPyTorch/DrugDiscovery/SE3Transformer`
+  Local path: `third_party/nvidia-deeplearningexamples/DGLPyTorch/DrugDiscovery/SE3Transformer`.
 - `third_party/dgl`: DGL source. This is the highest-risk compiled dependency.
 - `third_party/dllogger`: source for the git dependency in `env/SE3Transformer/requirements.txt`.
 - `third_party/e3nn`: source for the pinned `e3nn==0.3.3` dependency.
@@ -35,7 +37,7 @@ These are tracked as submodules so we can rebuild or patch dependencies without 
 | --- | --- | --- | --- |
 | `torch` | Root `setup.py`; Docker pins `torch==1.12.1+cu116`; conda pins `pytorch=1.9` | Large compiled CUDA wheel. Old cu111/cu116 builds do not target `sm_120`. | Prefer a current PyTorch CUDA wheel compatible with the driver. Rebuilding PyTorch is a last resort. |
 | `dgl` / `dgl-cuda11.1` | Docker pins `dgl==1.0.2+cu116`; conda pins `dgl-cuda11.1`; RFdiffusion imports `dgl` in `rfdiffusion/util_module.py` | CUDA/C++ extension wheel. This is the most likely package to need source rebuild or surgery. | Try a current DGL GPU wheel if one works with current PyTorch/CUDA; otherwise build DGL from `third_party/dgl`. |
-| `se3-transformer` | Root `setup.py`; RFdiffusion imports `se3_transformer` in `rfdiffusion/SE3_network.py`; vendored copy under `env/SE3Transformer` | Mostly Python package, but it depends on DGL and e3nn. | Use RFdiffusion's vendored package initially; compare against NVIDIA source under `third_party/nvidia-deeplearningexamples/DGLPyTorch/DrugDiscovery/SE3Transformer` if patching is needed. |
+| `se3-transformer` | Root `setup.py`; RFdiffusion imports `se3_transformer` in `rfdiffusion/SE3_network.py`; vendored copy under `env/SE3Transformer` | Mostly Python package, but it depends on DGL and e3nn. | Use NVIDIA's official source at `third_party/nvidia-deeplearningexamples/DGLPyTorch/DrugDiscovery/SE3Transformer` as the canonical source for patching/installation. Treat RFdiffusion's `env/SE3Transformer` as the historical vendored copy. |
 | `e3nn==0.3.3` | `env/SE3Transformer/requirements.txt`; Dockerfile | Mostly Python/Torch ops in this era; not expected to require CUDA rebuild itself. | Pin initially for compatibility, but source is submoduled for inspection/patching. |
 | `dllogger` | `git+https://github.com/NVIDIA/dllogger#egg=dllogger` | Python logging utility; no CUDA rebuild concern. | Submoduled because it is a git requirement. |
 | `wandb==0.12.0` | `env/SE3Transformer/requirements.txt`; Dockerfile | Runtime package, no GPU kernel concern. | Install from package index or disable logging if needed. |
@@ -56,7 +58,7 @@ These are tracked as submodules so we can rebuild or patch dependencies without 
 ## Next install strategy
 
 1. Create a Blackwell-specific conda env with a modern Python and current PyTorch CUDA build.
-2. Install RFdiffusion's vendored `env/SE3Transformer` against that PyTorch.
+2. Install the NVIDIA SE3Transformer source from `third_party/nvidia-deeplearningexamples/DGLPyTorch/DrugDiscovery/SE3Transformer` against that PyTorch.
 3. Attempt current DGL first. If import/runtime fails or a compatible GPU wheel is unavailable, build DGL from `third_party/dgl`.
 4. Run a minimal RFdiffusion import smoke test: `import torch`, `import dgl`, `from se3_transformer.model import SE3Transformer`, `import rfdiffusion`.
 5. Only then patch RFdiffusion or SE3Transformer source.
