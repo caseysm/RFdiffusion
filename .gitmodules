@@ -6,7 +6,12 @@
 	url = https://github.com/NVIDIA/dllogger.git
 [submodule "third_party/dgl"]
 	path = third_party/dgl
-	url = https://github.com/dmlc/dgl.git
+	url = https://github.com/caseysm/dgl.git
+	branch = main
 [submodule "third_party/e3nn"]
 	path = third_party/e3nn
 	url = https://github.com/e3nn/e3nn.git
+[submodule "third_party/se3-transformer"]
+	path = third_party/se3-transformer
+	url = https://github.com/caseysm/se3-transformer.git
+	branch = main
