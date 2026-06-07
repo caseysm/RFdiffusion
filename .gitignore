@@ -1,5 +1,7 @@
 *.py[cod]
 rfdiffusion.egg-info
+logs/
+outputs/
 
 models/
 schedules/

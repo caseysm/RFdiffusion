@@ -78,13 +78,15 @@ def get_next_frames(xt, px0, t, diffuser, so3_type, diffusion_mask, noise_scale=
     all_rot_transitions = all_rot_transitions[:, None, :, :]
 
     # Apply the interpolated rotation matrices to the coordinates
+    ca_t = Ca_t.squeeze().detach().cpu().numpy()
+    xt_backbone = xt[:, :3, :].detach().cpu().numpy()
     next_crds = (
         np.einsum(
             "lrij,laj->lrai",
             all_rot_transitions,
-            xt[:, :3, :] - Ca_t.squeeze()[:, None, ...].numpy(),
+            xt_backbone - ca_t[:, None, :],
         )
-        + Ca_t.squeeze()[:, None, None, ...].numpy()
+        + ca_t[:, None, None, :]
     )
 
     # (L,3,3) set of backbone coordinates with slight rotation

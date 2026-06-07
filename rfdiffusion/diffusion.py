@@ -264,7 +264,7 @@ class IGSO3:
 
     def sigma(self, t: torch.tensor):
         """
-        Extract \sigma(t) corresponding to chosen sigma schedule.
+        Extract \\sigma(t) corresponding to chosen sigma schedule.
 
         Args:
             t: torch tensor with time between 0 and 1
@@ -291,7 +291,7 @@ class IGSO3:
         g returns the drift coefficient at time t
 
         since
-            sigma(t)^2 := \int_0^t g(s)^2 ds,
+            sigma(t)^2 := \\int_0^t g(s)^2 ds,
         for arbitrary sigma(t) we invert this relationship to compute
             g(t) = sqrt(d/dt sigma(t)^2).
 
@@ -503,8 +503,13 @@ class IGSO3:
         # Approximate the score based on the prediction of R0.
         # R_t @ hat(Score_approx) is the score approximation in the Lie algebra
         # SO(3) (i.e. the output of Algorithm 1)
-        Omega = torch.linalg.norm(R_0t_rotvec, axis=-1).numpy()
-        Score_approx = R_0t_rotvec * (self.score_norm(t, Omega) / Omega)[:, None]
+        Omega = torch.linalg.norm(R_0t_rotvec, dim=-1)
+        score_norm = torch.as_tensor(
+            self.score_norm(t, Omega.cpu().numpy()),
+            device=R_0t_rotvec.device,
+            dtype=R_0t_rotvec.dtype,
+        )
+        Score_approx = R_0t_rotvec * (score_norm / Omega)[:, None]
 
         # Compute scaling for score and sampled noise (following Eq 6 of [2])
         continuous_t = t / self.T

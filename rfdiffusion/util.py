@@ -250,7 +250,7 @@ def make_frame(X, Y):
     Xn = X / torch.linalg.norm(X)
     Y = Y - torch.dot(Y, Xn) * Xn
     Yn = Y / torch.linalg.norm(Y)
-    Z = torch.cross(Xn, Yn)
+    Z = torch.cross(Xn, Yn, dim=-1)
     Zn = Z / torch.linalg.norm(Z)
 
     return torch.stack((Xn, Yn, Zn), dim=-1)
@@ -412,6 +412,8 @@ def writepdb(
                         )
                     )
                     ctr += 1
+
+    f.close()
 
 
 # resolve tip atom indices
@@ -713,6 +715,8 @@ def writepdb_multi(
                 ctr += 1
 
         f.write("ENDMDL\n")
+
+    f.close()
 
 def calc_rmsd(xyz1, xyz2, eps=1e-6):
     """

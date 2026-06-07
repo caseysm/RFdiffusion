@@ -90,7 +90,9 @@ def calculate_igso3(*, num_sigma, num_omega, min_sigma, max_sigma):
     # Exponential noise schedule.  This choice is closely tied to the
     # scalings used when simulating the reverse time SDE. For each step n,
     # discrete_sigma[n] = min_eps^(1-n/num_eps) * max_eps^(n/num_eps)
-    discrete_sigma = 10 ** np.linspace(np.log10(min_sigma), np.log10(max_sigma), num_sigma + 1)[1:]
+    discrete_sigma = 10 ** np.linspace(
+        np.log10(float(min_sigma)), np.log10(float(max_sigma)), num_sigma + 1
+    )[1:]
 
     # Compute the pdf and cdf values for the marginal distribution of the angle
     # of rotation (which is needed for sampling)

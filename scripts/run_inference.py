@@ -16,6 +16,7 @@ See https://hydra.cc/docs/advanced/hydra-command-line-flags/ for more options.
 """
 
 import re
+import argparse
 import os, time, pickle
 import torch
 from omegaconf import OmegaConf
@@ -27,6 +28,24 @@ from hydra.core.hydra_config import HydraConfig
 import numpy as np
 import random
 import glob
+
+
+def patch_argparse_nonstring_help():
+    original_add_argument = argparse.ArgumentParser.add_argument
+    if getattr(original_add_argument, "_rfdiffusion_nonstring_help_patch", False):
+        return
+
+    def add_argument(self, *args, **kwargs):
+        help_value = kwargs.get("help")
+        if help_value is not None and not isinstance(help_value, str):
+            kwargs["help"] = str(help_value)
+        return original_add_argument(self, *args, **kwargs)
+
+    add_argument._rfdiffusion_nonstring_help_patch = True
+    argparse.ArgumentParser.add_argument = add_argument
+
+
+patch_argparse_nonstring_help()
 
 
 def make_deterministic(seed=0):
@@ -60,7 +79,7 @@ def main(conf: HydraConfig) -> None:
         indices = [-1]
         for e in existing:
             print(e)
-            m = re.match(".*_(\d+)\.pdb$", e)
+            m = re.match(r".*_(\d+)\.pdb$", e)
             print(m)
             if not m:
                 continue
